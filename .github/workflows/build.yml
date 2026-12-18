@@ -18,19 +18,31 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar herramientas Android estables
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+
       - name: Instalar dependencias del sistema
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip             build-essential ccache libffi-dev libssl-dev zlib1g-dev             libncurses5-dev libncursesw5-dev libtinfo5 cmake             autoconf automake libtool pkg-config
+          sudo apt-get install -y git zip unzip build-essential ccache \
+            libffi-dev libssl-dev zlib1g-dev libncurses5-dev \
+            libncursesw5-dev libtinfo5 cmake autoconf automake \
+            libtool pkg-config
 
       - name: Instalar Buildozer
         run: |
           python3 -m pip install --user --upgrade pip
-          python3 -m pip install --user buildozer cython==0.29.36
+          python3 -m pip install --user buildozer==1.5.0 cython==0.29.36
 
       - name: Construir APK
         run: |
           export PATH="$HOME/.local/bin:$PATH"
+          export ANDROIDSDK="$ANDROID_HOME"
           yes | buildozer -v android debug
         env:
           BUILDOZER_WARN_ON_ROOT: '0'
