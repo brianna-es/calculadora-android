@@ -1,0 +1,43 @@
+name: Construir APK Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Instalar dependencias del sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip             build-essential ccache libffi-dev libssl-dev zlib1g-dev             libncurses5-dev libncursesw5-dev libtinfo5 cmake             autoconf automake libtool pkg-config
+
+      - name: Instalar Buildozer
+        run: |
+          python3 -m pip install --user --upgrade pip
+          python3 -m pip install --user buildozer cython==0.29.36
+
+      - name: Construir APK
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          yes | buildozer -v android debug
+        env:
+          BUILDOZER_WARN_ON_ROOT: '0'
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: calculadora-apk
+          path: bin/*.apk
+          if-no-files-found: error
